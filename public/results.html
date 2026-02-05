@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>AI Risk Analysis - FailFast AI</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1973f0",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101822",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#1a2430",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark font-display text-gray-900 dark:text-gray-100 antialiased overflow-x-hidden">
+    <div
+        class="relative flex flex-col min-h-screen w-full max-w-7xl mx-auto bg-background-light dark:bg-background-dark pb-24 px-4 md:px-6">
+        <!-- Header -->
+        <header
+            class="sticky top-0 z-50 flex items-center justify-between px-4 md:px-6 py-3 bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-700">
+            <div class="flex items-center gap-4">
+                <a href="/" class="text-gray-600 dark:text-gray-300 hover:text-primary transition-colors">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </a>
+                <h1 id="projectName"
+                    class="text-lg font-bold leading-tight tracking-tight text-gray-900 dark:text-white truncate">
+                    Loading...
+                </h1>
+            </div>
+            <nav class="hidden md:flex items-center gap-6 mr-4">
+                <a href="/"
+                    class="text-[#60728a] dark:text-[#93adc8] font-medium hover:text-primary transition-colors">Home</a>
+                <a href="/analyze"
+                    class="text-[#60728a] dark:text-[#93adc8] font-medium hover:text-primary transition-colors">Analyze</a>
+                <a href="/results"
+                    class="text-[#111418] dark:text-white font-medium hover:text-primary transition-colors">Results</a>
+                <a href="/chat"
+                    class="text-[#60728a] dark:text-[#93adc8] font-medium hover:text-primary transition-colors">AI
+                    Chat</a>
+                <a href="/ppt-analyzer"
+                    class="text-[#60728a] dark:text-[#93adc8] font-medium hover:text-primary transition-colors">PPT
+                    Analyzer</a>
+            </nav>
+            <button onclick="window.location.reload()"
+                class="flex items-center justify-center w-10 h-10 rounded-full text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                <span class="material-symbols-outlined">refresh</span>
+            </button>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex flex-col gap-5 py-4">
+            <!-- Hero Score Card -->
+            <div
+                class="relative flex flex-col items-center p-6 bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full -mr-10 -mt-10 blur-2xl"></div>
+                <div class="absolute bottom-0 left-0 w-24 h-24 bg-red-500/5 rounded-full -ml-8 -mb-8 blur-xl"></div>
+                <div class="relative z-10 flex flex-col items-center">
+                    <div class="relative w-40 h-40 mb-4 flex items-center justify-center">
+                        <svg class="w-full h-full transform -rotate-90">
+                            <circle class="text-gray-100 dark:text-gray-700" cx="80" cy="80" fill="transparent" r="70"
+                                stroke="currentColor" stroke-width="12"></circle>
+                            <circle id="scoreCircle" class="text-primary transition-all duration-1000" cx="80" cy="80"
+                                fill="transparent" r="70" stroke="currentColor" stroke-dasharray="440"
+                                stroke-dashoffset="440" stroke-linecap="round" stroke-width="12"></circle>
+                        </svg>
+                        <div class="absolute flex flex-col items-center justify-center inset-0">
+                            <span id="scoreValue"
+                                class="text-4xl font-extrabold text-gray-900 dark:text-white tracking-tighter">--%</span>
+                            <span
+                                class="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400 mt-1">Survival</span>
+                        </div>
+                    </div>
+                    <div id="riskBadge"
+                        class="flex items-center gap-2 mb-2 bg-gray-100 dark:bg-gray-800 px-3 py-1 rounded-full">
+                        <span class="material-symbols-outlined" style="font-size: 16px;">hourglass_empty</span>
+                        <span class="text-xs font-bold uppercase tracking-wide">Loading...</span>
+                    </div>
+                    <p id="riskSummary" class="text-center text-sm text-gray-600 dark:text-gray-300 max-w-[260px]">
+                        Analyzing your project...
+                    </p>
+                </div>
+            </div>
+
+            <!-- Risk Analysis Grid -->
+            <div>
+                <h2 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3 px-1">
+                    Risk Analysis</h2>
+                <div id="riskGrid" class="grid grid-cols-2 md:grid-cols-4 gap-3"></div>
+            </div>
+
+            <!-- Top Risks List -->
+            <div id="topRisksSection"
+                class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+                <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                    <span class="material-symbols-outlined text-red-500">warning</span>
+                    Top Risks
+                </h2>
+                <div id="topRisksList" class="space-y-3"></div>
+            </div>
+
+            <!-- Survival Plan -->
+            <div
+                class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
+                <div class="p-4 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/50">
+                    <h2 class="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+                        <span class="material-symbols-outlined text-orange-500">timer</span>
+                        Survival Plan
+                    </h2>
+                </div>
+                <div id="survivalTasks" class="p-2"></div>
+            </div>
+
+            <!-- Quick Wins -->
+            <div id="quickWinsSection"
+                class="bg-green-50 dark:bg-green-900/20 rounded-xl p-4 border border-green-200 dark:border-green-800/50">
+                <h2 class="text-lg font-bold text-green-800 dark:text-green-300 mb-3 flex items-center gap-2">
+                    <span class="material-symbols-outlined">bolt</span>
+                    Quick Wins
+                </h2>
+                <div id="quickWinsList" class="space-y-2"></div>
+            </div>
+
+            <!-- Judge Perspective -->
+            <div id="judgePerspective"
+                class="bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/10 rounded-xl p-5 border border-indigo-100 dark:border-indigo-800/30">
+                <div class="flex items-center gap-3 mb-3">
+                    <div id="judgeAvatar"
+                        class="w-10 h-10 rounded-full bg-gradient-to-br from-indigo-400 to-blue-500 flex items-center justify-center text-white font-bold text-sm">
+                        JD
+                    </div>
+                    <div>
+                        <p id="judgeName" class="text-sm font-bold text-gray-900 dark:text-white">Loading...</p>
+                        <p id="judgeRole" class="text-xs text-indigo-600 dark:text-indigo-300 font-medium">Judge
+                            Feedback</p>
+                    </div>
+                </div>
+                <div class="relative">
+                    <span
+                        class="absolute -top-2 -left-1 text-4xl text-indigo-200 dark:text-indigo-800 font-serif">"</span>
+                    <p id="judgeQuote"
+                        class="text-sm text-gray-700 dark:text-gray-300 italic relative z-10 pl-4 leading-relaxed">
+                        Loading judge perspective...
+                    </p>
+                </div>
+                <div id="judgeScores" class="mt-4 grid grid-cols-3 gap-2"></div>
+            </div>
+
+            <!-- Kill Question -->
+            <div id="killQuestionSection"
+                class="bg-red-50 dark:bg-red-900/20 rounded-xl p-4 border border-red-200 dark:border-red-800/50">
+                <h2 class="text-sm font-bold text-red-800 dark:text-red-300 mb-2 flex items-center gap-2">
+                    <span class="material-symbols-outlined">help</span>
+                    The Kill Question
+                </h2>
+                <p id="killQuestion" class="text-sm text-red-700 dark:text-red-300 italic">Judges will definitely ask
+                    this...</p>
+            </div>
+
+            <!-- Recovery Strategies -->
+            <div>
+                <h2 class="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-3 px-1">
+                    Recovery Strategies</h2>
+                <div id="recoveryStrategies" class="space-y-3"></div>
+            </div>
+
+            <!-- Extension Features Section (Lazy Loaded) -->
+            <div id="extensionsSection" class="space-y-5 mt-6 hidden">
+                <div class="border-t border-gray-200 dark:border-gray-700 pt-6">
+                    <h2 class="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                        <span class="material-symbols-outlined text-primary">auto_awesome</span>
+                        Advanced Features
+                        <span id="extensionModeLabel"
+                            class="text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500 font-medium ml-auto">Loading...</span>
+                    </h2>
+                </div>
+
+                <!-- Feature 1: Demo Day Survival Mode -->
+                <div id="survivalModeSection" class="hidden">
+                    <div
+                        class="bg-gradient-to-br from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 rounded-xl shadow-sm border border-orange-200 dark:border-orange-800/50 overflow-hidden">
+                        <button onclick="toggleSection('survivalModeContent')"
+                            class="w-full flex items-center justify-between p-4 text-left hover:bg-orange-100/50 dark:hover:bg-orange-900/30 transition-colors">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="flex items-center justify-center w-10 h-10 rounded-full bg-orange-500/20 text-orange-600">
+                                    <span class="material-symbols-outlined">local_fire_department</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-gray-900 dark:text-white">Demo Day Survival Mode</h3>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Last-minute actionable commands
+                                    </p>
+                                </div>
+                            </div>
+                            <span class="material-symbols-outlined text-gray-400 transition-transform"
+                                id="survivalModeContentIcon">expand_more</span>
+                        </button>
+                        <div id="survivalModeContent" class="hidden px-4 pb-4 space-y-3">
+                            <div id="survivalCriticalTip"
+                                class="p-3 rounded-lg bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-300 text-sm font-medium">
+                            </div>
+                            <div class="grid md:grid-cols-3 gap-3">
+                                <div class="bg-white/70 dark:bg-gray-800/50 rounded-lg p-3">
+                                    <h4
+                                        class="text-sm font-bold text-red-600 dark:text-red-400 flex items-center gap-1 mb-2">
+                                        <span class="material-symbols-outlined text-base">delete</span> Remove
+                                    </h4>
+                                    <ul id="survivalRemove" class="text-xs space-y-1 text-gray-600 dark:text-gray-400">
+                                    </ul>
+                                </div>
+                                <div class="bg-white/70 dark:bg-gray-800/50 rounded-lg p-3">
+                                    <h4
+                                        class="text-sm font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1 mb-2">
+                                        <span class="material-symbols-outlined text-base">visibility_off</span> Fake It
+                                    </h4>
+                                    <ul id="survivalFake" class="text-xs space-y-1 text-gray-600 dark:text-gray-400">
+                                    </ul>
+                                </div>
+                                <div class="bg-white/70 dark:bg-gray-800/50 rounded-lg p-3">
+                                    <h4
+                                        class="text-sm font-bold text-green-600 dark:text-green-400 flex items-center gap-1 mb-2">
+                                        <span class="material-symbols-outlined text-base">auto_fix_high</span> Polish
+                                    </h4>
+                                    <ul id="survivalPolish" class="text-xs space-y-1 text-gray-600 dark:text-gray-400">
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="bg-white/70 dark:bg-gray-800/50 rounded-lg p-3">
+                                <h4
+                                    class="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-1 mb-2">
+                                    <span class="material-symbols-outlined text-base">mic</span> Demo Narrative
+                                </h4>
+                                <p id="survivalNarrative" class="text-sm italic text-gray-700 dark:text-gray-300"></p>
+                            </div>
+                            <div class="bg-white/70 dark:bg-gray-800/50 rounded-lg p-3">
+                                <h4
+                                    class="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-1 mb-2">
+                                    <span class="material-symbols-outlined text-base">emergency</span> Emergency
+                                    Fallback
+                                </h4>
+                                <ul id="survivalFallback" class="text-xs space-y-1 text-gray-600 dark:text-gray-400">
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature 2: Judge Attack Simulator -->
+                <div id="judgeAttackSection">
+                    <div
+                        class="bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-900/20 dark:to-purple-900/20 rounded-xl shadow-sm border border-indigo-200 dark:border-indigo-800/50 overflow-hidden">
+                        <button onclick="toggleSection('judgeAttackContent')"
+                            class="w-full flex items-center justify-between p-4 text-left hover:bg-indigo-100/50 dark:hover:bg-indigo-900/30 transition-colors">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="flex items-center justify-center w-10 h-10 rounded-full bg-indigo-500/20 text-indigo-600">
+                                    <span class="material-symbols-outlined">gavel</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-gray-900 dark:text-white">Judge Attack Simulator</h3>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Practice tough questions from 4
+                                        judge personas</p>
+                                </div>
+                            </div>
+                            <span class="material-symbols-outlined text-gray-400 transition-transform"
+                                id="judgeAttackContentIcon">expand_more</span>
+                        </button>
+                        <div id="judgeAttackContent" class="hidden px-4 pb-4 space-y-3">
+                            <div id="judgesList" class="grid md:grid-cols-2 gap-3"></div>
+                            <p id="judgeTip" class="text-xs text-center text-gray-500 italic"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature 3: Project Pivot Generator -->
+                <div id="pivotSection" class="hidden">
+                    <div
+                        class="bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-xl shadow-sm border border-purple-200 dark:border-purple-800/50 overflow-hidden">
+                        <button onclick="toggleSection('pivotContent')"
+                            class="w-full flex items-center justify-between p-4 text-left hover:bg-purple-100/50 dark:hover:bg-purple-900/30 transition-colors">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="flex items-center justify-center w-10 h-10 rounded-full bg-purple-500/20 text-purple-600">
+                                    <span class="material-symbols-outlined">swap_horiz</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-gray-900 dark:text-white">Project Pivot Generator</h3>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Rescue options for your project
+                                    </p>
+                                </div>
+                            </div>
+                            <span id="pivotUrgency"
+                                class="text-xs px-2 py-0.5 rounded-full bg-red-100 text-red-700 font-medium mr-2">URGENT</span>
+                            <span class="material-symbols-outlined text-gray-400 transition-transform"
+                                id="pivotContentIcon">expand_more</span>
+                        </button>
+                        <div id="pivotContent" class="hidden px-4 pb-4 space-y-3">
+                            <p id="pivotRecommendation"
+                                class="text-sm text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-900/30 p-3 rounded-lg">
+                            </p>
+                            <div id="pivotsList" class="grid gap-3"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature 4: Hackathon Score Predictor -->
+                <div id="scorePredictorSection">
+                    <div
+                        class="bg-gradient-to-br from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-xl shadow-sm border border-blue-200 dark:border-blue-800/50 overflow-hidden">
+                        <button onclick="toggleSection('scorePredictorContent')"
+                            class="w-full flex items-center justify-between p-4 text-left hover:bg-blue-100/50 dark:hover:bg-blue-900/30 transition-colors">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="flex items-center justify-center w-10 h-10 rounded-full bg-blue-500/20 text-blue-600">
+                                    <span class="material-symbols-outlined">analytics</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-gray-900 dark:text-white">Hackathon Score Predictor</h3>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Predict your scores across 5
+                                        categories</p>
+                                </div>
+                            </div>
+                            <span id="scoreVerdict"
+                                class="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-medium mr-2">--</span>
+                            <span class="material-symbols-outlined text-gray-400 transition-transform"
+                                id="scorePredictorContentIcon">expand_more</span>
+                        </button>
+                        <div id="scorePredictorContent" class="hidden px-4 pb-4 space-y-4">
+                            <div
+                                class="flex justify-between items-center bg-white/70 dark:bg-gray-800/50 rounded-lg p-3">
+                                <div class="text-center">
+                                    <p class="text-xs text-gray-500">Current</p>
+                                    <p id="currentScore" class="text-2xl font-bold text-gray-900 dark:text-white">--%
+                                    </p>
+                                </div>
+                                <span class="material-symbols-outlined text-green-500">arrow_forward</span>
+                                <div class="text-center">
+                                    <p class="text-xs text-gray-500">Optimized</p>
+                                    <p id="optimizedScore" class="text-2xl font-bold text-green-600">--%</p>
+                                </div>
+                                <div class="text-center">
+                                    <p class="text-xs text-gray-500">Gain</p>
+                                    <p id="potentialGain" class="text-lg font-bold text-green-600">+--</p>
+                                </div>
+                            </div>
+                            <div id="scoreCategories" class="space-y-3"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature 5: Demo Story Builder -->
+                <div id="demoStorySection">
+                    <div
+                        class="bg-gradient-to-br from-teal-50 to-emerald-50 dark:from-teal-900/20 dark:to-emerald-900/20 rounded-xl shadow-sm border border-teal-200 dark:border-teal-800/50 overflow-hidden">
+                        <button onclick="toggleSection('demoStoryContent')"
+                            class="w-full flex items-center justify-between p-4 text-left hover:bg-teal-100/50 dark:hover:bg-teal-900/30 transition-colors">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="flex items-center justify-center w-10 h-10 rounded-full bg-teal-500/20 text-teal-600">
+                                    <span class="material-symbols-outlined">movie</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-gray-900 dark:text-white">Demo Story Builder</h3>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Auto-generated demo scripts</p>
+                                </div>
+                            </div>
+                            <span class="material-symbols-outlined text-gray-400 transition-transform"
+                                id="demoStoryContentIcon">expand_more</span>
+                        </button>
+                        <div id="demoStoryContent" class="hidden px-4 pb-4 space-y-3">
+                            <div class="flex gap-2 mb-3">
+                                <button onclick="showDemoTab('pitch')" id="tabPitch"
+                                    class="px-3 py-1.5 text-sm font-medium rounded-lg bg-teal-500 text-white">30-Sec
+                                    Pitch</button>
+                                <button onclick="showDemoTab('flow')" id="tabFlow"
+                                    class="px-3 py-1.5 text-sm font-medium rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">2-Min
+                                    Demo</button>
+                                <button onclick="showDemoTab('oneliners')" id="tabOneliners"
+                                    class="px-3 py-1.5 text-sm font-medium rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300">One-Liners</button>
+                            </div>
+                            <div id="demoPitch" class="bg-white/70 dark:bg-gray-800/50 rounded-lg p-4">
+                                <p id="pitchScript" class="text-sm text-gray-700 dark:text-gray-300 italic"></p>
+                                <ul id="pitchTips" class="mt-3 text-xs text-gray-500 space-y-1"></ul>
+                            </div>
+                            <div id="demoFlow" class="hidden space-y-2"></div>
+                            <div id="demoOneliners" class="hidden space-y-2"></div>
+                            <div class="bg-white/70 dark:bg-gray-800/50 rounded-lg p-3 mt-2">
+                                <h5 class="text-sm font-bold text-gray-900 dark:text-white mb-2">Practice Checklist</h5>
+                                <ul id="practiceChecklist" class="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feature 6: Post-Hackathon Growth Mode -->
+                <div id="growthSection">
+                    <div
+                        class="bg-gradient-to-br from-green-50 to-lime-50 dark:from-green-900/20 dark:to-lime-900/20 rounded-xl shadow-sm border border-green-200 dark:border-green-800/50 overflow-hidden">
+                        <button onclick="toggleSection('growthContent')"
+                            class="w-full flex items-center justify-between p-4 text-left hover:bg-green-100/50 dark:hover:bg-green-900/30 transition-colors">
+                            <div class="flex items-center gap-3">
+                                <div
+                                    class="flex items-center justify-center w-10 h-10 rounded-full bg-green-500/20 text-green-600">
+                                    <span class="material-symbols-outlined">rocket_launch</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-gray-900 dark:text-white">Post-Hackathon Growth</h3>
+                                    <p class="text-sm text-gray-500 dark:text-gray-400">Future potential beyond the demo
+                                    </p>
+                                </div>
+                            </div>
+                            <span class="material-symbols-outlined text-gray-400 transition-transform"
+                                id="growthContentIcon">expand_more</span>
+                        </button>
+                        <div id="growthContent" class="hidden px-4 pb-4 space-y-4">
+                            <div>
+                                <h4 class="text-sm font-bold text-gray-900 dark:text-white mb-2">Next 3 Features</h4>
+                                <div id="nextFeatures" class="grid md:grid-cols-3 gap-2"></div>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-gray-900 dark:text-white mb-2">Monetization Ideas</h4>
+                                <div id="monetizationIdeas" class="grid md:grid-cols-2 gap-2"></div>
+                            </div>
+                            <div>
+                                <h4 class="text-sm font-bold text-gray-900 dark:text-white mb-2">Growth Roadmap</h4>
+                                <div id="roadmap" class="flex gap-2 overflow-x-auto pb-2"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Insight (if available) -->
+                <div id="aiInsightSection" class="hidden">
+                    <div class="bg-gradient-to-r from-primary/5 to-blue-500/5 rounded-xl p-4 border border-primary/20">
+                        <div class="flex items-start gap-3">
+                            <span class="material-symbols-outlined text-primary mt-0.5">auto_awesome</span>
+                            <div>
+                                <h4 class="text-sm font-bold text-gray-900 dark:text-white">AI Insight</h4>
+                                <p id="aiInsightText" class="text-sm text-gray-600 dark:text-gray-400 mt-1"></p>
+                                <p id="aiActionItem" class="text-sm text-primary font-medium mt-2"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Extensions Loading State -->
+            <div id="extensionsLoading" class="hidden text-center py-8">
+                <div class="inline-flex items-center gap-2 text-gray-500">
+                    <div class="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
+                    <span class="text-sm">Loading advanced features...</span>
+                </div>
+            </div>
+
+            <div class="h-4"></div>
+        </main>
+
+        <!-- Sticky Bottom Action -->
+        <div
+            class="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-7xl p-4 bg-surface-light/80 dark:bg-surface-dark/80 backdrop-blur-lg border-t border-gray-200 dark:border-gray-700 flex gap-3 justify-center z-40">
+            <a href="/chat"
+                class="flex-1 max-w-md bg-primary hover:bg-blue-600 text-white font-bold py-3.5 px-4 rounded-lg shadow-lg flex items-center justify-center gap-2 transition-all active:scale-[0.98] no-underline">
+                <span class="material-symbols-outlined">chat</span>
+                Ask AI Mentor
+            </a>
+            <a href="/analyze"
+                class="bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 font-bold py-3.5 px-4 rounded-lg flex items-center justify-center transition-all no-underline">
+                <span class="material-symbols-outlined">edit</span>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // CORE RESULTS LOADING
+        // ============================================
+
+        async function loadResults() {
+            try {
+                const response = await fetch('/api/results');
+                const data = await response.json();
+                renderResults(data);
+
+                // Lazy load extensions after core results
+                setTimeout(() => {
+                    loadExtensions();
+                }, 500);
+            } catch (error) {
+                console.error('Error loading results:', error);
+                document.getElementById('riskSummary').textContent = 'Error loading results. Please try again.';
+            }
+        }
+
+        function renderResults(data) {
+            const { projectData, analysisResults } = data;
+
+            // Project name
+            document.getElementById('projectName').textContent = projectData.title || 'Your Project';
+
+            // Score with animation
+            const score = analysisResults.overallScore || 0;
+            document.getElementById('scoreValue').textContent = `${score}%`;
+            setTimeout(() => {
+                const dashOffset = 440 - (440 * score / 100);
+                document.getElementById('scoreCircle').style.strokeDashoffset = dashOffset;
+            }, 100);
+
+            // Risk badge
+            const riskLevel = analysisResults.riskLevel || 'Unknown';
+            const riskBadge = document.getElementById('riskBadge');
+            const riskColors = {
+                'Low': { bg: 'bg-green-100 dark:bg-green-900/30', text: 'text-green-700 dark:text-green-400', icon: 'check_circle' },
+                'Medium': { bg: 'bg-yellow-100 dark:bg-yellow-900/30', text: 'text-yellow-700 dark:text-yellow-400', icon: 'warning' },
+                'High': { bg: 'bg-orange-100 dark:bg-orange-900/30', text: 'text-orange-700 dark:text-orange-400', icon: 'error' },
+                'Critical': { bg: 'bg-red-100 dark:bg-red-900/30', text: 'text-red-700 dark:text-red-400', icon: 'dangerous' }
+            };
+            const riskStyle = riskColors[riskLevel] || riskColors['Medium'];
+            riskBadge.className = `flex items-center gap-2 mb-2 ${riskStyle.bg} px-3 py-1 rounded-full`;
+            riskBadge.innerHTML = `
+                <span class="material-symbols-outlined ${riskStyle.text}" style="font-size: 16px;">${riskStyle.icon}</span>
+                <span class="text-xs font-bold ${riskStyle.text} uppercase tracking-wide">${riskLevel} Risk</span>
+            `;
+
+            // Risk summary
+            document.getElementById('riskSummary').textContent =
+                analysisResults.riskAnalysis?.summary ||
+                `Your project has a ${score}% survival probability.`;
+
+            // Risk grid from skill check and other data
+            const riskGrid = document.getElementById('riskGrid');
+            const skillCheck = analysisResults.skillCheck || {};
+            const risks = [
+                { icon: 'psychology', label: 'Team Ready', value: skillCheck.teamReadiness || 'Unknown', color: getColorForReadiness(skillCheck.teamReadiness) },
+                { icon: 'schedule', label: 'Time Risk', value: projectData.timeLimit <= 24 ? 'High' : 'Medium', color: projectData.timeLimit <= 24 ? 'red' : 'yellow' },
+                { icon: 'code', label: 'Tech Fit', value: analysisResults.riskAnalysis?.overallRiskLevel || 'Medium', color: getColorForRisk(analysisResults.riskAnalysis?.overallRiskLevel) },
+                { icon: 'emoji_events', label: 'Win Chance', value: analysisResults.judgePerspective?.winningPotential || 'Medium', color: getColorForPotential(analysisResults.judgePerspective?.winningPotential) }
+            ];
+            riskGrid.innerHTML = risks.map(r => `
+                <div class="flex flex-col p-4 bg-surface-light dark:bg-surface-dark rounded-lg shadow-sm border border-gray-200 dark:border-gray-700">
+                    <div class="flex justify-between items-start mb-2">
+                        <span class="material-symbols-outlined text-gray-400" style="font-size: 20px;">${r.icon}</span>
+                        <span class="w-2 h-2 rounded-full bg-${r.color}-500"></span>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400 font-medium">${r.label}</p>
+                    <p class="text-lg font-bold text-gray-900 dark:text-white">${r.value}</p>
+                </div>
+            `).join('');
+
+            // Top risks list
+            const topRisks = analysisResults.riskAnalysis?.risks?.slice(0, 3) || [];
+            const topRisksList = document.getElementById('topRisksList');
+            if (topRisks.length > 0) {
+                topRisksList.innerHTML = topRisks.map(risk => `
+                    <div class="p-3 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-100 dark:border-red-800/30">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-xs font-bold px-2 py-0.5 rounded bg-${getSeverityColor(risk.severity)}-100 text-${getSeverityColor(risk.severity)}-700">${risk.severity}</span>
+                            <span class="text-sm font-semibold text-gray-900 dark:text-white">${risk.title}</span>
+                        </div>
+                        <p class="text-xs text-gray-600 dark:text-gray-400">${risk.description}</p>
+                        <p class="text-xs text-green-600 dark:text-green-400 mt-1">💡 ${risk.mitigation}</p>
+                    </div>
+                `).join('');
+            } else {
+                document.getElementById('topRisksSection').style.display = 'none';
+            }
+
+            // Survival tasks
+            const survivalPlan = analysisResults.survivalPlan || {};
+            const survivalTasks = document.getElementById('survivalTasks');
+            const tasks = survivalPlan.survivalTasks?.slice(0, 4) || [];
+            if (tasks.length > 0) {
+                survivalTasks.innerHTML = tasks.map(t => `
+                    <label class="flex items-start gap-3 p-3 hover:bg-gray-50 dark:hover:bg-gray-800/50 rounded-lg cursor-pointer transition-colors group">
+                        <input type="checkbox" class="mt-1 w-5 h-5 text-primary border-gray-300 rounded focus:ring-primary dark:border-gray-600 dark:bg-gray-700"/>
+                        <div class="flex flex-col">
+                            <span class="text-sm font-medium text-gray-900 dark:text-white group-hover:text-primary transition-colors">${t.task}</span>
+                            <span class="text-xs text-gray-500 dark:text-gray-400">${t.description} (${t.timeEstimate})</span>
+                        </div>
+                    </label>
+                `).join('');
+            }
+
+            // Quick wins
+            const quickWins = analysisResults.recoverySolutions?.quickWins?.slice(0, 3) || [];
+            const quickWinsList = document.getElementById('quickWinsList');
+            if (quickWins.length > 0) {
+                quickWinsList.innerHTML = quickWins.map(w => `
+                    <div class="flex items-start gap-2 p-2 bg-white/50 dark:bg-green-900/30 rounded-lg">
+                        <span class="material-symbols-outlined text-green-600 text-lg">check_circle</span>
+                        <div>
+                            <p class="text-sm font-medium text-green-800 dark:text-green-300">${w.action}</p>
+                            <p class="text-xs text-green-600 dark:text-green-400">${w.benefit}</p>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                document.getElementById('quickWinsSection').style.display = 'none';
+            }
+
+            // Judge perspective
+            const judge = analysisResults.judgePerspective?.vcJudge || {};
+            document.getElementById('judgeName').textContent = judge.name || 'Judge Panel';
+            document.getElementById('judgeRole').textContent = judge.role || 'Hackathon Judge';
+            document.getElementById('judgeAvatar').textContent = (judge.name || 'JD').split(' ').map(n => n[0]).join('');
+            document.getElementById('judgeQuote').textContent = judge.feedback || 'Analysis in progress...';
+
+            // Judge scores
+            const judgeScores = analysisResults.judgePerspective?.judgeScores || {};
+            document.getElementById('judgeScores').innerHTML = `
+                <div class="text-center p-2 bg-white/50 dark:bg-gray-800/50 rounded-lg">
+                    <p class="text-xs text-gray-500">Business</p>
+                    <p class="text-lg font-bold text-gray-900 dark:text-white">${judgeScores.business || '--'}%</p>
+                </div>
+                <div class="text-center p-2 bg-white/50 dark:bg-gray-800/50 rounded-lg">
+                    <p class="text-xs text-gray-500">Technical</p>
+                    <p class="text-lg font-bold text-gray-900 dark:text-white">${judgeScores.technical || '--'}%</p>
+                </div>
+                <div class="text-center p-2 bg-white/50 dark:bg-gray-800/50 rounded-lg">
+                    <p class="text-xs text-gray-500">Product</p>
+                    <p class="text-lg font-bold text-gray-900 dark:text-white">${judgeScores.product || '--'}%</p>
+                </div>
+            `;
+
+            // Kill question
+            const killQuestion = analysisResults.judgePerspective?.killQuestion;
+            if (killQuestion) {
+                document.getElementById('killQuestion').textContent = killQuestion;
+            } else {
+                document.getElementById('killQuestionSection').style.display = 'none';
+            }
+
+            // Recovery strategies
+            const strategies = analysisResults.recoverySolutions?.strategies?.slice(0, 3) || [];
+            const recoveryStrategies = document.getElementById('recoveryStrategies');
+            if (strategies.length > 0) {
+                recoveryStrategies.innerHTML = strategies.map(s => `
+                    <div class="bg-surface-light dark:bg-surface-dark rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden">
+                        <div class="flex items-center justify-between p-4">
+                            <div class="flex items-center gap-3">
+                                <div class="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary">
+                                    <span class="material-symbols-outlined" style="font-size: 18px;">${s.icon || 'lightbulb'}</span>
+                                </div>
+                                <div>
+                                    <h3 class="font-semibold text-gray-900 dark:text-white">${s.name}</h3>
+                                    <p class="text-xs text-gray-500">${s.timeRequired} • ${s.priority} priority</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="px-4 pb-4 pt-0">
+                            <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">${s.description}</p>
+                            <ul class="text-xs text-gray-500 space-y-1">
+                                ${(s.steps || []).slice(0, 3).map(step => `<li>• ${step}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // ============================================
+        // EXTENSION FEATURES
+        // ============================================
+
+        async function loadExtensions() {
+            const loadingEl = document.getElementById('extensionsLoading');
+            loadingEl.classList.remove('hidden');
+
+            try {
+                const response = await fetch('/api/extensions');
+                const data = await response.json();
+
+                loadingEl.classList.add('hidden');
+
+                if (data.success && data.extensions) {
+                    renderExtensions(data.extensions);
+                }
+            } catch (error) {
+                console.error('Error loading extensions:', error);
+                loadingEl.classList.add('hidden');
+            }
+        }
+
+        function renderExtensions(ext) {
+            const section = document.getElementById('extensionsSection');
+            section.classList.remove('hidden');
+
+            // Mode label
+            const modeLabel = document.getElementById('extensionModeLabel');
+            modeLabel.textContent = ext.mode === 'ai-enhanced' ? '✨ AI Enhanced' : '🔧 Heuristic';
+            modeLabel.className = ext.mode === 'ai-enhanced'
+                ? 'text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium ml-auto'
+                : 'text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500 font-medium ml-auto';
+
+            // Feature 1: Demo Day Survival Mode
+            if (ext.demoSurvival?.activated) {
+                renderSurvivalMode(ext.demoSurvival);
+            }
+
+            // Feature 2: Judge Attack Simulator
+            if (ext.judgeAttack) {
+                renderJudgeAttack(ext.judgeAttack);
+            }
+
+            // Feature 3: Project Pivot Generator
+            if (ext.pivotGenerator?.activated) {
+                renderPivotGenerator(ext.pivotGenerator);
+            }
+
+            // Feature 4: Hackathon Score Predictor
+            if (ext.scorePredictor) {
+                renderScorePredictor(ext.scorePredictor);
+            }
+
+            // Feature 5: Demo Story Builder
+            if (ext.demoStory) {
+                renderDemoStory(ext.demoStory);
+            }
+
+            // Feature 6: Post-Hackathon Growth
+            if (ext.growthPlan) {
+                renderGrowthPlan(ext.growthPlan);
+            }
+
+            // AI Insight
+            if (ext.aiInsight) {
+                const aiSection = document.getElementById('aiInsightSection');
+                aiSection.classList.remove('hidden');
+                document.getElementById('aiInsightText').textContent = ext.aiInsight.insight;
+                document.getElementById('aiActionItem').textContent = '→ ' + ext.aiInsight.actionItem;
+            }
+        }
+
+        function renderSurvivalMode(data) {
+            const section = document.getElementById('survivalModeSection');
+            section.classList.remove('hidden');
+
+            document.getElementById('survivalCriticalTip').textContent = data.criticalTip;
+            document.getElementById('survivalRemove').innerHTML = data.featuresToRemove.map(f => `<li>❌ ${f}</li>`).join('');
+            document.getElementById('survivalFake').innerHTML = data.featuresToFake.map(f => `<li>⚠️ ${f}</li>`).join('');
+            document.getElementById('survivalPolish').innerHTML = data.featuresToPolish.map(f => `<li>✅ ${f}</li>`).join('');
+            document.getElementById('survivalNarrative').textContent = data.demoNarrative;
+            document.getElementById('survivalFallback').innerHTML = data.emergencyFallback.steps.map(s => `<li>${s}</li>`).join('');
+        }
+
+        function renderJudgeAttack(data) {
+            const judgesList = document.getElementById('judgesList');
+            judgesList.innerHTML = data.judges.map(judge => `
+                <div class="bg-white/70 dark:bg-gray-800/50 rounded-lg border border-${judge.color}-200 dark:border-${judge.color}-800/30 overflow-hidden">
+                    <button onclick="toggleJudge('judge${judge.id}')" class="w-full flex items-center gap-3 p-3 text-left hover:bg-${judge.color}-50 dark:hover:bg-${judge.color}-900/20 transition-colors">
+                        <div class="w-8 h-8 rounded-full bg-${judge.color}-500/20 flex items-center justify-center text-${judge.color}-600 text-sm font-bold">
+                            ${judge.avatar}
+                        </div>
+                        <div class="flex-1">
+                            <p class="text-sm font-bold text-gray-900 dark:text-white">${judge.name}</p>
+                            <p class="text-xs text-gray-500">${judge.role}</p>
+                        </div>
+                        <span class="material-symbols-outlined text-gray-400 text-sm transition-transform" id="judge${judge.id}Icon">expand_more</span>
+                    </button>
+                    <div id="judge${judge.id}" class="hidden px-3 pb-3 space-y-2">
+                        ${judge.questions.map((q, i) => `
+                            <div class="p-2 bg-gray-50 dark:bg-gray-900/30 rounded text-xs">
+                                <p class="font-medium text-gray-800 dark:text-gray-200 mb-1">❓ ${q.question}</p>
+                                <p class="text-green-700 dark:text-green-400 mb-1">✅ ${q.idealAnswer}</p>
+                                <p class="text-red-600 dark:text-red-400">🚩 Red flag: ${q.redFlag}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('judgeTip').textContent = data.overallTip;
+        }
+
+        function renderPivotGenerator(data) {
+            const section = document.getElementById('pivotSection');
+            section.classList.remove('hidden');
+
+            document.getElementById('pivotUrgency').textContent = data.urgencyLevel;
+            document.getElementById('pivotRecommendation').textContent = data.recommendation;
+
+            const pivotsList = document.getElementById('pivotsList');
+            pivotsList.innerHTML = data.pivots.map(pivot => `
+                <div class="bg-white/70 dark:bg-gray-800/50 rounded-lg p-4 border border-${pivot.color}-200 dark:border-${pivot.color}-800/30">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span class="material-symbols-outlined text-${pivot.color}-500">${pivot.icon}</span>
+                        <h4 class="font-bold text-gray-900 dark:text-white">${pivot.name}</h4>
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-${pivot.color}-100 text-${pivot.color}-700 ml-auto">${pivot.effort}</span>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-2 text-xs mb-2">
+                        <div>
+                            <p class="font-medium text-green-700 mb-1">✅ What Stays:</p>
+                            <ul class="text-gray-600 dark:text-gray-400 space-y-0.5">
+                                ${pivot.whatStays.slice(0, 3).map(s => `<li>• ${s}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div>
+                            <p class="font-medium text-orange-700 mb-1">🔄 What Changes:</p>
+                            <ul class="text-gray-600 dark:text-gray-400 space-y-0.5">
+                                ${pivot.whatChanges.slice(0, 3).map(s => `<li>• ${s}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                    <p class="text-xs text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-900/20 p-2 rounded italic">${pivot.newProblemStatement}</p>
+                    <p class="text-xs text-gray-500 mt-2">💡 ${pivot.whySafer}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderScorePredictor(data) {
+            document.getElementById('scoreVerdict').textContent = data.verdict;
+            document.getElementById('currentScore').textContent = `${data.currentTotal}%`;
+            document.getElementById('optimizedScore').textContent = `${data.optimizedTotal}%`;
+            document.getElementById('potentialGain').textContent = `+${data.potentialGain}`;
+
+            const categories = document.getElementById('scoreCategories');
+            categories.innerHTML = Object.entries(data.categories).map(([key, cat]) => `
+                <div class="bg-white/70 dark:bg-gray-800/50 rounded-lg p-3">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-gray-400 text-lg">${cat.icon}</span>
+                            <span class="text-sm font-medium text-gray-900 dark:text-white">${cat.name}</span>
+                        </div>
+                        <span class="text-sm font-bold text-gray-900 dark:text-white">${cat.current}%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2 mb-2">
+                        <div class="bg-primary h-2 rounded-full transition-all duration-500" style="width: ${cat.current}%"></div>
+                    </div>
+                    <p class="text-xs text-gray-500 mb-1">${cat.explanation}</p>
+                    <div class="text-xs text-green-600 dark:text-green-400">
+                        ${cat.improvements.slice(0, 2).map(i => `<span class="mr-2">→ ${i}</span>`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderDemoStory(data) {
+            // 30-second pitch
+            document.getElementById('pitchScript').textContent = data.thirtySecondPitch.script;
+            document.getElementById('pitchTips').innerHTML = data.thirtySecondPitch.tips.map(t => `<li>💡 ${t}</li>`).join('');
+
+            // 2-minute demo flow
+            const flowEl = document.getElementById('demoFlow');
+            flowEl.innerHTML = data.twoMinuteDemo.sections.map(s => `
+                <div class="bg-white/70 dark:bg-gray-800/50 rounded-lg p-3">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="text-xs px-2 py-0.5 rounded bg-teal-100 text-teal-700 font-mono">${s.time}</span>
+                        <span class="text-sm font-medium text-gray-900 dark:text-white">${s.action}</span>
+                    </div>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 italic">${s.script}</p>
+                </div>
+            `).join('');
+
+            // One-liners
+            const onelinersEl = document.getElementById('demoOneliners');
+            onelinersEl.innerHTML = `
+                <div class="bg-white/70 dark:bg-gray-800/50 rounded-lg p-3">
+                    <p class="text-xs font-medium text-gray-500 mb-1">Problem Statement:</p>
+                    <p class="text-sm text-gray-800 dark:text-gray-200 italic">${data.oneLiners.problem}</p>
+                </div>
+                <div class="bg-white/70 dark:bg-gray-800/50 rounded-lg p-3">
+                    <p class="text-xs font-medium text-gray-500 mb-1">Solution Statement:</p>
+                    <p class="text-sm text-gray-800 dark:text-gray-200 italic">${data.oneLiners.solution}</p>
+                </div>
+                <div class="bg-white/70 dark:bg-gray-800/50 rounded-lg p-3">
+                    <p class="text-xs font-medium text-gray-500 mb-1">Tagline:</p>
+                    <p class="text-sm font-bold text-teal-700 dark:text-teal-300">${data.oneLiners.tagline}</p>
+                </div>
+            `;
+
+            // Practice checklist
+            document.getElementById('practiceChecklist').innerHTML = data.practiceChecklist.map(p => `<li>☐ ${p}</li>`).join('');
+        }
+
+        function renderGrowthPlan(data) {
+            // Next features
+            document.getElementById('nextFeatures').innerHTML = data.nextThreeFeatures.map(f => `
+                <div class="bg-white/70 dark:bg-gray-800/50 rounded-lg p-3">
+                    <div class="flex items-center gap-2 mb-1">
+                        <span class="material-symbols-outlined text-green-500 text-lg">${f.icon}</span>
+                        <span class="text-sm font-medium text-gray-900 dark:text-white">${f.name}</span>
+                    </div>
+                    <p class="text-xs text-gray-500 mb-1">${f.description}</p>
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400">${f.effort}</span>
+                </div>
+            `).join('');
+
+            // Monetization ideas
+            document.getElementById('monetizationIdeas').innerHTML = data.monetizationIdeas.slice(0, 4).map(m => `
+                <div class="bg-white/70 dark:bg-gray-800/50 rounded-lg p-3">
+                    <p class="text-sm font-medium text-gray-900 dark:text-white mb-1">${m.model}</p>
+                    <p class="text-xs text-gray-500 mb-1">${m.description}</p>
+                    <p class="text-xs font-mono text-green-600">${m.pricing}</p>
+                </div>
+            `).join('');
+
+            // Roadmap
+            document.getElementById('roadmap').innerHTML = Object.entries(data.roadmap).map(([key, phase]) => `
+                <div class="flex-shrink-0 w-48 bg-white/70 dark:bg-gray-800/50 rounded-lg p-3">
+                    <p class="text-sm font-bold text-gray-900 dark:text-white mb-2">${phase.title}</p>
+                    <ul class="text-xs text-gray-500 space-y-1">
+                        ${phase.goals.map(g => `<li>• ${g}</li>`).join('')}
+                    </ul>
+                </div>
+            `).join('');
+        }
+
+        // ============================================
+        // UI HELPERS
+        // ============================================
+
+        function toggleSection(id) {
+            const el = document.getElementById(id);
+            const icon = document.getElementById(id + 'Icon');
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+                if (icon) icon.style.transform = 'rotate(180deg)';
+            } else {
+                el.classList.add('hidden');
+                if (icon) icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function toggleJudge(id) {
+            const el = document.getElementById(id);
+            const icon = document.getElementById(id + 'Icon');
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+                if (icon) icon.style.transform = 'rotate(180deg)';
+            } else {
+                el.classList.add('hidden');
+                if (icon) icon.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        function showDemoTab(tab) {
+            // Hide all tabs
+            document.getElementById('demoPitch').classList.add('hidden');
+            document.getElementById('demoFlow').classList.add('hidden');
+            document.getElementById('demoOneliners').classList.add('hidden');
+
+            // Reset button styles
+            document.getElementById('tabPitch').className = 'px-3 py-1.5 text-sm font-medium rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300';
+            document.getElementById('tabFlow').className = 'px-3 py-1.5 text-sm font-medium rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300';
+            document.getElementById('tabOneliners').className = 'px-3 py-1.5 text-sm font-medium rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300';
+
+            // Show selected tab
+            if (tab === 'pitch') {
+                document.getElementById('demoPitch').classList.remove('hidden');
+                document.getElementById('tabPitch').className = 'px-3 py-1.5 text-sm font-medium rounded-lg bg-teal-500 text-white';
+            } else if (tab === 'flow') {
+                document.getElementById('demoFlow').classList.remove('hidden');
+                document.getElementById('tabFlow').className = 'px-3 py-1.5 text-sm font-medium rounded-lg bg-teal-500 text-white';
+            } else if (tab === 'oneliners') {
+                document.getElementById('demoOneliners').classList.remove('hidden');
+                document.getElementById('tabOneliners').className = 'px-3 py-1.5 text-sm font-medium rounded-lg bg-teal-500 text-white';
+            }
+        }
+
+        function getColorForReadiness(readiness) {
+            const map = { 'Ready': 'green', 'Mostly Ready': 'yellow', 'Needs Help': 'orange', 'Not Ready': 'red' };
+            return map[readiness] || 'gray';
+        }
+
+        function getColorForRisk(level) {
+            const map = { 'Low': 'green', 'Medium': 'yellow', 'High': 'orange', 'Critical': 'red' };
+            return map[level] || 'gray';
+        }
+
+        function getColorForPotential(potential) {
+            const map = { 'High': 'green', 'Medium': 'yellow', 'Low': 'red' };
+            return map[potential] || 'gray';
+        }
+
+        function getSeverityColor(severity) {
+            const map = { 'Low': 'green', 'Medium': 'yellow', 'High': 'orange', 'Critical': 'red' };
+            return map[severity] || 'gray';
+        }
+
+        // Initialize
+        loadResults();
+    </script>
+</body>
+
+</html>

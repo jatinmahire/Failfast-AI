@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>PPT Analyzer - FailFast AI</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1973f0",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101822",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#1a2430",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-background-light dark:bg-background-dark font-display text-gray-900 dark:text-gray-100 antialiased overflow-x-hidden">
+    <div
+        class="relative flex flex-col min-h-screen w-full max-w-7xl mx-auto bg-background-light dark:bg-background-dark pb-8 px-4 md:px-6">
+        <!-- Header -->
+        <header
+            class="sticky top-0 z-50 flex items-center justify-between px-4 md:px-6 py-3 bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-md border-b border-gray-200 dark:border-gray-700">
+            <div class="flex items-center gap-4">
+                <a href="/" class="text-gray-600 dark:text-gray-300 hover:text-primary transition-colors">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </a>
+                <h1 class="text-lg font-bold leading-tight tracking-tight text-gray-900 dark:text-white">
+                    PPT Analyzer
+                </h1>
+            </div>
+            <nav class="hidden md:flex items-center gap-6 mr-4">
+                <a href="/"
+                    class="text-[#60728a] dark:text-[#93adc8] font-medium hover:text-primary transition-colors">Home</a>
+                <a href="/analyze"
+                    class="text-[#60728a] dark:text-[#93adc8] font-medium hover:text-primary transition-colors">Analyze</a>
+                <a href="/results"
+                    class="text-[#60728a] dark:text-[#93adc8] font-medium hover:text-primary transition-colors">Results</a>
+                <a href="/chat"
+                    class="text-[#60728a] dark:text-[#93adc8] font-medium hover:text-primary transition-colors">AI
+                    Chat</a>
+                <a href="/ppt-analyzer"
+                    class="text-[#111418] dark:text-white font-medium hover:text-primary transition-colors">PPT
+                    Analyzer</a>
+            </nav>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex flex-col gap-6 py-6">
+            <!-- SECTION 1: Upload & Status -->
+            <section id="uploadSection"
+                class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Upload Presentation</h2>
+
+                <!-- Upload Zone -->
+                <div id="uploadZone"
+                    class="border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg p-8 text-center hover:border-primary transition-colors cursor-pointer">
+                    <span
+                        class="material-symbols-outlined text-5xl text-gray-400 dark:text-gray-500 mb-2">upload_file</span>
+                    <p class="text-gray-700 dark:text-gray-300 font-medium mb-1">Drop PPTX or PDF file here</p>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">Maximum file size: 10MB</p>
+                    <input type="file" id="fileInput" accept=".pptx,.pdf" class="hidden" />
+                    <button onclick="document.getElementById('fileInput').click()"
+                        class="mt-4 px-6 py-2 bg-primary text-white rounded-lg hover:bg-blue-600 transition-colors font-medium">
+                        Select File
+                    </button>
+                </div>
+
+                <!-- Upload Status -->
+                <div id="uploadStatus" class="hidden mt-4">
+                    <div class="flex items-center gap-3 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                        <div class="animate-spin">
+                            <span class="material-symbols-outlined text-primary">progress_activity</span>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900 dark:text-white">Analyzing presentation...</p>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Using judge-level heuristics</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- File Info -->
+                <div id="fileInfo"
+                    class="hidden mt-4 flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                    <div class="flex items-center gap-3">
+                        <span class="material-symbols-outlined text-primary">description</span>
+                        <span id="fileName" class="font-medium text-gray-900 dark:text-white"></span>
+                    </div>
+                    <button onclick="resetUpload()" class="text-sm text-red-600 dark:text-red-400 hover:underline">
+                        Remove
+                    </button>
+                </div>
+            </section>
+
+            <!-- Results Container (hidden until analysis complete) -->
+            <div id="resultsContainer" class="hidden flex flex-col gap-6">
+                <!-- SECTION 2: Executive Screening Verdict -->
+                <section
+                    class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <div class="flex flex-col items-center text-center">
+                        <div class="relative w-32 h-32 mb-4">
+                            <svg class="w-full h-full transform -rotate-90">
+                                <circle class="text-gray-100 dark:text-gray-700" cx="64" cy="64" fill="transparent"
+                                    r="56" stroke="currentColor" stroke-width="8"></circle>
+                                <circle id="readinessCircle" class="transition-all duration-1000" cx="64" cy="64"
+                                    fill="transparent" r="56" stroke="currentColor" stroke-dasharray="352"
+                                    stroke-dashoffset="352" stroke-linecap="round" stroke-width="8"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                <span id="readinessScore"
+                                    class="text-3xl font-bold text-gray-900 dark:text-white">0</span>
+                                <span class="text-xs text-gray-500 dark:text-gray-400">/ 100</span>
+                            </div>
+                        </div>
+                        <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">First-Round Readiness</h3>
+                        <div id="verdictBadge" class="px-4 py-1.5 rounded-full font-medium text-sm mb-3"></div>
+                        <p id="verdictSummary" class="text-gray-600 dark:text-gray-300 max-w-2xl"></p>
+                    </div>
+                </section>
+
+                <!-- SECTION 3: Slide-by-Slide Judge Audit -->
+                <section
+                    class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                    <h2 class="text-xl font-bold text-gray-900 dark:text-white mb-4">Slide-by-Slide Judge Audit</h2>
+                    <div id="slideAuditList" class="flex flex-col gap-3">
+                        <!-- Slides will be populated here -->
+                    </div>
+                </section>
+
+                <!-- SECTION 4: Structural & Visual Intelligence -->
+                <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- LEFT: Mandatory Section Compliance -->
+                    <div
+                        class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                        <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined">checklist</span>
+                            Mandatory Section Compliance
+                        </h3>
+                        <div id="complianceList" class="flex flex-col gap-3">
+                            <!-- Compliance items will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: Visual & Clarity Diagnostics -->
+                    <div
+                        class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                        <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined">visibility</span>
+                            Visual & Clarity Diagnostics
+                        </h3>
+                        <div id="visualDiagnostics" class="flex flex-col gap-4">
+                            <!-- Visual diagnostics will be populated here -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION 5: Action Plan & Judge Personas -->
+                <section class="flex flex-col gap-6">
+                    <!-- Action Plan -->
+                    <div
+                        class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                        <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined">task_alt</span>
+                            Fix Before You Build
+                        </h3>
+                        <div id="actionPlanList" class="flex flex-col gap-2">
+                            <!-- Action items will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Judge Personas -->
+                    <div
+                        class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-6">
+                        <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                            <span class="material-symbols-outlined">groups</span>
+                            Judge Persona Feedback
+                        </h3>
+                        <div id="judgePersonasList" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <!-- Judge personas will be populated here -->
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // File handling
+        const fileInput = document.getElementById('fileInput');
+        const uploadZone = document.getElementById('uploadZone');
+        const uploadStatus = document.getElementById('uploadStatus');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const resultsContainer = document.getElementById('resultsContainer');
+
+        // Drag and drop
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('border-primary');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('border-primary');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('border-primary');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileUpload(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileUpload(e.target.files[0]);
+            }
+        });
+
+        async function handleFileUpload(file) {
+            // Validate file
+            const validTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.presentationml.presentation'];
+            const isPPTX = file.name.endsWith('.pptx');
+            const isPDF = file.name.endsWith('.pdf');
+
+            if (!validTypes.includes(file.type) && !isPPTX && !isPDF) {
+                alert('Please upload a PPTX or PDF file');
+                return;
+            }
+
+            if (file.size > 10 * 1024 * 1024) {
+                alert('File size must be less than 10MB');
+                return;
+            }
+
+            // Show upload status
+            uploadZone.classList.add('hidden');
+            fileInfo.classList.remove('hidden');
+            fileName.textContent = file.name;
+            uploadStatus.classList.remove('hidden');
+
+            // Show AI analysis message
+            const statusText = document.querySelector('#uploadStatus p');
+            statusText.textContent = '🤖 AI analyzing your presentation... (this may take 20-30 seconds)';
+
+            try {
+                // Extract slide count for metadata
+                let slideCount = null;
+                if (isPPTX) {
+                    try {
+                        slideCount = await extractSlideCount(file);
+                        console.log(`📊 Extracted ${slideCount} slides from PPTX`);
+                    } catch (error) {
+                        console.warn('Could not extract slide count:', error);
+                    }
+                }
+
+                // Create FormData to send actual file
+                const formData = new FormData();
+                formData.append('file', file);
+                if (slideCount) {
+                    formData.append('slideCount', slideCount);
+                }
+
+                console.log('📤 Uploading file to server for AI analysis...');
+
+                // Send file to backend
+                const response = await fetch('/api/analyze-ppt', {
+                    method: 'POST',
+                    body: formData // Send actual file, not JSON
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    console.log('✅ AI analysis complete!');
+                    // Hide upload status
+                    uploadStatus.classList.add('hidden');
+
+                    // Show results
+                    displayResults(data.analysis);
+                } else {
+                    throw new Error(data.error || 'Analysis failed');
+                }
+            } catch (error) {
+                console.error('❌ Error:', error);
+                uploadStatus.classList.add('hidden');
+                alert('Failed to analyze presentation. Please check console for details.');
+                resetUpload();
+            }
+        }
+
+        // Extract slide count from PPTX file
+        async function extractSlideCount(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+
+                reader.onload = async function (e) {
+                    try {
+                        console.log('📦 Loading PPTX file with JSZip...');
+                        const zip = await JSZip.loadAsync(e.target.result);
+                        console.log('✓ JSZip loaded successfully');
+
+                        // Count slide files in ppt/slides/ directory
+                        let slideCount = 0;
+                        console.log('📁 Accessing ppt/slides folder...');
+                        const slidesFolder = zip.folder('ppt/slides');
+                        if (!slidesFolder) {
+                            console.error('❌ ppt/slides folder not found!');
+                            reject(new Error('Invalid PPTX structure'));
+                            return;
+                        }
+                        slidesFolder.forEach((relativePath, file) => {
+                            console.log('  Found file:', relativePath);
+                            // Count only slide XML files (slide1.xml, slide2.xml, etc.)
+                            if (relativePath.match(/^slide\d+\.xml$/)) {
+                                console.log('  ✓ Slide detected:', relativePath);
+                                slideCount++;
+                            }
+                        });
+
+                        console.log(`✅ Total slides extracted: ${slideCount}`);
+                        if (slideCount === 0) {
+                            console.warn('⚠️ No slides found!');
+                            reject(new Error('No slides detected'));
+                            return;
+                        }
+                        resolve(slideCount);
+                    } catch (error) {
+                        console.error('❌ Error:', error);
+                        reject(error);
+                    }
+                };
+
+                reader.onerror = () => {
+                    console.error('❌ File read error');
+                    reject(new Error('Failed to read file'));
+                };
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        function resetUpload() {
+            uploadZone.classList.remove('hidden');
+            uploadStatus.classList.add('hidden');
+            fileInfo.classList.add('hidden');
+            resultsContainer.classList.add('hidden');
+            fileInput.value = '';
+        }
+
+        function displayResults(analysis) {
+            // Show results container
+            resultsContainer.classList.remove('hidden');
+
+            // Section 2: Readiness Score
+            const score = analysis.readinessScore;
+            const verdict = analysis.verdict;
+
+            document.getElementById('readinessScore').textContent = score;
+
+            // Animate circle
+            const circle = document.getElementById('readinessCircle');
+            const circumference = 352;
+            const offset = circumference - (score / 100) * circumference;
+            circle.style.strokeDashoffset = offset;
+
+            // Set verdict color
+            const verdictColors = {
+                green: { bg: 'bg-green-100 dark:bg-green-900/20', text: 'text-green-700 dark:text-green-400', stroke: 'text-green-500' },
+                yellow: { bg: 'bg-yellow-100 dark:bg-yellow-900/20', text: 'text-yellow-700 dark:text-yellow-400', stroke: 'text-yellow-500' },
+                red: { bg: 'bg-red-100 dark:bg-red-900/20', text: 'text-red-700 dark:text-red-400', stroke: 'text-red-500' }
+            };
+
+            const colors = verdictColors[verdict.color];
+            circle.classList.add(colors.stroke);
+
+            const verdictBadge = document.getElementById('verdictBadge');
+            verdictBadge.className = `px-4 py-1.5 rounded-full font-medium text-sm mb-3 ${colors.bg} ${colors.text}`;
+            verdictBadge.textContent = verdict.label;
+
+            document.getElementById('verdictSummary').textContent = analysis.summary;
+
+            // Section 3: Slide Audit
+            const slideAuditList = document.getElementById('slideAuditList');
+            slideAuditList.innerHTML = analysis.slides.map(slide => {
+                const statusColors = {
+                    Strong: 'bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400',
+                    Weak: 'bg-yellow-100 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-400',
+                    Critical: 'bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-400'
+                };
+
+                return `
+                    <details class="group bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+                        <summary class="flex items-center justify-between p-4 cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                            <div class="flex items-center gap-3 flex-1">
+                                <span class="text-sm font-medium text-gray-500 dark:text-gray-400 min-w-[60px]">Slide ${slide.slideNumber}</span>
+                                <span class="text-sm font-medium text-gray-900 dark:text-white flex-1">${slide.purpose}</span>
+                                <span class="px-2 py-1 rounded text-xs font-medium ${statusColors[slide.status]}">${slide.status}</span>
+                            </div>
+                            <span class="material-symbols-outlined text-gray-400 group-open:rotate-180 transition-transform">expand_more</span>
+                        </summary>
+                        <div class="px-4 pb-4 pt-2 border-t border-gray-200 dark:border-gray-700">
+                            <p class="text-sm text-gray-700 dark:text-gray-300 mb-3 italic">"${slide.judgeReaction}"</p>
+                            ${slide.fixes.length > 0 ? `
+                                <div class="mt-2">
+                                    <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2">How to Fix:</p>
+                                    <ul class="list-disc list-inside space-y-1">
+                                        ${slide.fixes.map(fix => `<li class="text-sm text-gray-600 dark:text-gray-400">${fix}</li>`).join('')}
+                                    </ul>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </details>
+                `;
+            }).join('');
+
+            // Section 4: Compliance
+            const complianceList = document.getElementById('complianceList');
+            complianceList.innerHTML = analysis.compliance.map(item => {
+                const statusIcons = {
+                    Strong: { icon: 'check_circle', color: 'text-green-500' },
+                    Weak: { icon: 'warning', color: 'text-yellow-500' },
+                    Missing: { icon: 'cancel', color: 'text-red-500' }
+                };
+                const status = statusIcons[item.status];
+
+                return `
+                    <div class="flex items-start gap-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                        <span class="material-symbols-outlined ${status.color}">${status.icon}</span>
+                        <div class="flex-1">
+                            <p class="font-medium text-gray-900 dark:text-white">${item.section}</p>
+                            ${item.required ? '<span class="text-xs text-gray-500 dark:text-gray-400">Required</span>' : ''}
+                            ${item.suggestedTitle ? `<p class="text-sm text-gray-600 dark:text-gray-400 mt-1">${item.suggestedTitle}</p>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // Section 4: Visual Diagnostics
+            const visualDiagnostics = document.getElementById('visualDiagnostics');
+            const diag = analysis.visualDiagnostics;
+            visualDiagnostics.innerHTML = `
+                <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-sm font-medium text-gray-900 dark:text-white">Text Density</span>
+                        <span class="text-sm ${diag.textDensity.warning ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'} font-medium">${diag.textDensity.score}%</span>
+                    </div>
+                    <p class="text-xs text-gray-600 dark:text-gray-400">${diag.textDensity.message}</p>
+                </div>
+                <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                    <span class="material-symbols-outlined ${diag.diagramCount.hasEnough ? 'text-green-500' : 'text-red-500'}">
+                        ${diag.diagramCount.hasEnough ? 'check_circle' : 'cancel'}
+                    </span>
+                    <p class="text-sm text-gray-700 dark:text-gray-300 mt-1">${diag.diagramCount.message}</p>
+                </div>
+                <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                    <span class="material-symbols-outlined ${diag.slideFatigue.risk ? 'text-yellow-500' : 'text-green-500'}">
+                        ${diag.slideFatigue.risk ? 'warning' : 'check_circle'}
+                    </span>
+                    <p class="text-sm text-gray-700 dark:text-gray-300 mt-1">${diag.slideFatigue.message}</p>
+                </div>
+            <div class="mt-2">
+                <p class="text-xs font-semibold text-gray-500 dark:text-gray-400 mb-2">Visual Improvements:</p>
+                <ul class="list-disc list-inside space-y-1">
+                    ${diag.improvements.map(imp => `<li class="text-sm text-gray-600 dark:text-gray-400">${imp}</li>`).join('')}
+                </ul>
+            </div>
+        `;
+
+            // Section 5: Action Plan
+            const actionPlanList = document.getElementById('actionPlanList');
+            actionPlanList.innerHTML = analysis.actionPlan.map(action => {
+                const priorityColors = {
+                    High: 'bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-400',
+                    Medium: 'bg-yellow-100 dark:bg-yellow-900/20 text-yellow-700 dark:text-yellow-400',
+                    Low: 'bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400'
+                };
+
+                return `
+                    <div class="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                        <span class="px-2 py-1 rounded text-xs font-medium ${priorityColors[action.priority]}">${action.priority}</span>
+                        <p class="flex-1 text-sm text-gray-900 dark:text-white font-medium">${action.action}</p>
+                        <span class="text-xs text-gray-500 dark:text-gray-400">Impact: ${action.impact}</span>
+                    </div>
+                `;
+            }).join('');
+
+            // Section 5: Judge Personas
+            const judgePersonasList = document.getElementById('judgePersonasList');
+            judgePersonasList.innerHTML = analysis.judgePersonas.map(judge => `
+                <div class="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+                    <h4 class="font-bold text-gray-900 dark:text-white mb-2">${judge.persona}</h4>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 mb-2">${judge.focus}</p>
+                    <p class="text-sm text-gray-700 dark:text-gray-300 italic">"${judge.reaction}"</p>
+                </div>
+            `).join('');
+
+            // Smooth scroll to results
+            setTimeout(() => {
+                resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        }
+
+        // Load existing results on page load
+        window.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const response = await fetch('/api/ppt-results');
+                const data = await response.json();
+
+                if (data.success && data.results) {
+                    // Restore file info
+                    uploadZone.classList.add('hidden');
+                    fileInfo.classList.remove('hidden');
+                    fileName.textContent = data.results.filename;
+
+                    // Display results
+                    displayResults(data.results);
+                }
+            } catch (error) {
+                console.log('No previous results');
+            }
+        });
+    </script>
+</body>
+
+</html>

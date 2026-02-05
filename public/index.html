@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>FailFast AI - Predict Project Failure Before Demo</title>
+    <link href="https://fonts.googleapis.com" rel="preconnect" />
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1973f0",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101822",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark min-h-screen">
+    <!-- Main Container - Optimized Width -->
+    <div
+        class="relative flex flex-col bg-background-light dark:bg-background-dark overflow-x-hidden min-h-screen max-w-7xl mx-auto w-full">
+        <!-- TopAppBar -->
+        <header
+            class="sticky top-0 z-50 flex items-center bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-sm px-4 md:px-8 py-4 justify-between border-b border-gray-200 dark:border-gray-800">
+            <h2 class="text-[#111418] dark:text-white text-xl font-bold leading-tight tracking-[-0.015em] flex-1">
+                🔮 FailFast AI
+            </h2>
+            <nav class="hidden md:flex items-center gap-6 mr-6">
+                <a href="/analyze"
+                    class="text-[#60728a] dark:text-[#93adc8] font-medium hover:text-primary transition-colors">Analyze
+                    Project</a>
+                <a href="/chat"
+                    class="text-[#60728a] dark:text-[#93adc8] font-medium hover:text-primary transition-colors">AI
+                    Mentor</a>
+                <a href="/ppt-analyzer"
+                    class="text-[#60728a] dark:text-[#93adc8] font-medium hover:text-primary transition-colors">PPT
+                    Analyzer</a>
+            </nav>
+            <div class="flex items-center gap-4">
+                <button
+                    class="text-[#60728a] dark:text-[#93adc8] text-base font-bold hover:text-primary transition-colors">
+                    Login
+                </button>
+            </div>
+        </header>
+
+        <!-- HeroSection -->
+        <section class="@container">
+            <div class="flex flex-col lg:flex-row gap-8 lg:gap-16 px-4 md:px-8 py-8 lg:py-16 items-center">
+                <!-- Hero Image -->
+                <div class="w-full lg:w-1/2 bg-center bg-no-repeat aspect-[4/3] lg:aspect-[16/10] bg-cover rounded-xl shadow-lg"
+                    style='background-image: url("https://lh3.googleusercontent.com/aida-public/AB6AXuA5OjJHi2RAPal6MUMIcH-omdWtGsugPADOr5JtrSk6_Y2IlZGuYqRK8LkU8ZmnnWoblUuKnTtcoG68xovGoDXvwxifH2VCzhNQrBL7h1sHHJfwUoqJVfPb_H2oK7ex0av9wXjAzFmCXg-nQdJ9but9_ONAfgK7IcYpvfvMJRAQayscbYXw4LZp8oSAyNpEgYAyPReRmVC30DVl3JWsB3ON_F4q5vxHho2SYYuZmuleC0ltPDkcXFVjCpKj6SQlTyRWssMpGuFVFQ-J");'>
+                </div>
+                <!-- Hero Content -->
+                <div class="flex flex-col gap-6 lg:w-1/2 items-center lg:items-start">
+                    <div class="flex flex-col gap-3 text-center lg:text-left">
+                        <h1
+                            class="text-[#111418] dark:text-white text-4xl md:text-5xl lg:text-6xl font-black leading-tight tracking-[-0.033em]">
+                            FailFast AI
+                        </h1>
+                        <h2
+                            class="text-[#60728a] dark:text-[#93adc8] text-lg md:text-xl font-normal leading-normal max-w-lg">
+                            Predict project failure before demo time. AI-powered analysis for hackathon teams.
+                        </h2>
+                    </div>
+                    <a href="/analyze"
+                        class="flex cursor-pointer items-center justify-center rounded-lg h-14 px-8 bg-primary hover:bg-primary/90 transition-all active:scale-95 text-white text-lg font-bold shadow-lg shadow-primary/20 no-underline">
+                        <span>Analyze My Project</span>
+                        <span class="material-symbols-outlined ml-2">arrow_forward</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- FeatureSection -->
+        <section class="flex flex-col gap-8 px-4 md:px-8 py-8 lg:py-12">
+            <div class="flex flex-col gap-2 text-center">
+                <h3 class="text-[#111418] dark:text-white tracking-tight text-2xl md:text-3xl font-bold leading-tight">
+                    Why FailFast?
+                </h3>
+                <p class="text-[#60728a] dark:text-[#93adc8] text-base md:text-lg max-w-2xl mx-auto">
+                    Don't wait for the judges to tell you it won't work. Get instant AI-powered insights.
+                </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1 -->
+                <div
+                    class="flex flex-col gap-4 rounded-xl border border-[#dbdfe6] dark:border-[#2a3441] bg-white dark:bg-[#1a2634] p-6 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="text-primary bg-primary/10 p-4 rounded-lg w-fit">
+                        <span class="material-symbols-outlined text-[32px]">search</span>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <h2 class="text-[#111418] dark:text-white text-lg font-bold leading-tight">Instant Audit</h2>
+                        <p class="text-[#60728a] dark:text-[#93adc8] text-sm font-normal leading-relaxed">
+                            AI scans your project for risks and architectural bottlenecks in seconds.
+                        </p>
+                    </div>
+                </div>
+                <!-- Card 2 -->
+                <div
+                    class="flex flex-col gap-4 rounded-xl border border-[#dbdfe6] dark:border-[#2a3441] bg-white dark:bg-[#1a2634] p-6 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="text-primary bg-primary/10 p-4 rounded-lg w-fit">
+                        <span class="material-symbols-outlined text-[32px]">verified_user</span>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <h2 class="text-[#111418] dark:text-white text-lg font-bold leading-tight">Recovery Plan</h2>
+                        <p class="text-[#60728a] dark:text-[#93adc8] text-sm font-normal leading-relaxed">
+                            Get actionable steps to pivot your stack before the deadline hits.
+                        </p>
+                    </div>
+                </div>
+                <!-- Card 3 -->
+                <div
+                    class="flex flex-col gap-4 rounded-xl border border-[#dbdfe6] dark:border-[#2a3441] bg-white dark:bg-[#1a2634] p-6 shadow-sm hover:shadow-md transition-shadow">
+                    <div class="text-primary bg-primary/10 p-4 rounded-lg w-fit">
+                        <span class="material-symbols-outlined text-[32px]">lightbulb</span>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <h2 class="text-[#111418] dark:text-white text-lg font-bold leading-tight">Pitch Perfect</h2>
+                        <p class="text-[#60728a] dark:text-[#93adc8] text-sm font-normal leading-relaxed">
+                            Refine your demo narrative based on risk assessment data.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="bg-white dark:bg-[#151f2b] border-y border-gray-100 dark:border-[#2a3441] px-4 md:px-8 py-12">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 max-w-4xl mx-auto">
+                <div class="text-center">
+                    <div class="text-3xl md:text-4xl font-black text-primary">6</div>
+                    <div class="text-sm text-[#60728a] dark:text-[#93adc8] mt-1">AI Agents</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl md:text-4xl font-black text-primary">30s</div>
+                    <div class="text-sm text-[#60728a] dark:text-[#93adc8] mt-1">Analysis Time</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl md:text-4xl font-black text-primary">100%</div>
+                    <div class="text-sm text-[#60728a] dark:text-[#93adc8] mt-1">Free to Use</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl md:text-4xl font-black text-primary">24/7</div>
+                    <div class="text-sm text-[#60728a] dark:text-[#93adc8] mt-1">AI Support</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="px-4 md:px-8 py-12 lg:py-16 text-center">
+            <h3 class="text-[#111418] dark:text-white text-2xl md:text-3xl font-bold mb-4">
+                Ready to fail fast and succeed faster?
+            </h3>
+            <p class="text-[#60728a] dark:text-[#93adc8] text-lg mb-8 max-w-xl mx-auto">
+                Get your project analyzed by our 6 AI agents and know exactly what to fix.
+            </p>
+            <a href="/analyze"
+                class="inline-flex cursor-pointer items-center justify-center rounded-lg h-14 px-10 bg-primary hover:bg-primary/90 transition-all text-white text-lg font-bold shadow-lg shadow-primary/30 no-underline">
+                Start Free Analysis
+            </a>
+        </section>
+
+        <!-- Footer -->
+        <footer class="p-6 md:p-8 text-center border-t border-gray-200 dark:border-gray-800 mt-auto">
+            <p class="text-[#60728a] dark:text-[#93adc8] text-sm font-normal">
+                Built for Hackathons. © 2024 FailFast AI.
+            </p>
+        </footer>
+    </div>
+</body>
+
+</html>

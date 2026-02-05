@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Project Analysis - FailFast AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#1973f0",
+                        "background-light": "#f6f7f8",
+                        "background-dark": "#101822",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #1973f0;
+            cursor: pointer;
+            margin-top: -10px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #dbdfe6;
+            border-radius: 2px;
+        }
+
+        .dark input[type=range]::-webkit-slider-runnable-track {
+            background: #374151;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark font-display text-[#111418] dark:text-white overflow-x-hidden">
+    <div class="relative flex h-full min-h-screen w-full flex-col max-w-6xl mx-auto">
+        <!-- Top App Bar -->
+        <div
+            class="sticky top-0 z-50 flex items-center bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-sm p-4 pb-2 justify-between border-b border-gray-200 dark:border-gray-800">
+            <div class="flex items-center gap-4">
+                <a href="/"
+                    class="flex size-10 shrink-0 items-center justify-center text-[#111418] dark:text-white cursor-pointer no-underline hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors">
+                    <span class="material-symbols-outlined text-2xl">arrow_back</span>
+                </a>
+                <h2 class="text-[#111418] dark:text-white text-lg font-bold leading-tight tracking-[-0.015em]">
+                    Project Analysis</h2>
+            </div>
+            <nav class="hidden md:flex items-center gap-6 mr-4">
+                <a href="/"
+                    class="text-[#60728a] dark:text-[#93adc8] font-medium hover:text-primary transition-colors">Home</a>
+                <a href="/analyze"
+                    class="text-[#111418] dark:text-white font-medium hover:text-primary transition-colors">Analyze</a>
+                <a href="/results"
+                    class="text-[#60728a] dark:text-[#93adc8] font-medium hover:text-primary transition-colors">Results</a>
+                <a href="/chat"
+                    class="text-[#60728a] dark:text-[#93adc8] font-medium hover:text-primary transition-colors">AI
+                    Chat</a>
+                <a href="/ppt-analyzer"
+                    class="text-[#60728a] dark:text-[#93adc8] font-medium hover:text-primary transition-colors">PPT
+                    Analyzer</a>
+            </nav>
+            <div class="flex items-center justify-end cursor-pointer hover:text-primary transition-colors"
+                onclick="resetForm()">
+                <p
+                    class="text-[#60728a] dark:text-gray-400 text-base font-medium leading-normal tracking-[0.015em] shrink-0">
+                    Reset</p>
+            </div>
+        </div>
+
+        <!-- Scrollable Content -->
+        <form id="analyzeForm" class="flex-1 flex flex-col gap-5 px-4 md:px-6 lg:px-8 py-5 pb-32">
+            <!-- Project Basics & Technical/Team Side by Side on larger screens -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <!-- Section 1: Project Basics -->
+                <div class="flex flex-col gap-4">
+                    <h3 class="text-[#111418] dark:text-white tracking-tight text-xl font-bold leading-tight px-1">
+                        Project
+                        Basics</h3>
+                    <div
+                        class="bg-white dark:bg-[#1a222d] rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden p-4 flex flex-col gap-4">
+                        <!-- Project Title -->
+                        <label class="flex flex-col w-full">
+                            <p class="text-[#111418] dark:text-gray-200 text-sm font-semibold leading-normal pb-2">
+                                Project
+                                Title</p>
+                            <input id="projectTitle"
+                                class="form-input flex w-full resize-none overflow-hidden rounded-lg text-[#111418] dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/20 border border-[#dbdfe6] dark:border-gray-600 bg-white dark:bg-gray-800 focus:border-primary h-12 placeholder:text-[#60728a] dark:placeholder:text-gray-500 p-3 text-base font-normal leading-normal transition-colors"
+                                placeholder="e.g., EcoTracker App" required />
+                        </label>
+                        <!-- Description -->
+                        <label class="flex flex-col w-full">
+                            <div class="flex justify-between items-baseline pb-2">
+                                <p class="text-[#111418] dark:text-gray-200 text-sm font-semibold leading-normal">
+                                    Description & Goal</p>
+                                <span id="charCount"
+                                    class="text-xs text-[#60728a] dark:text-gray-500 font-medium">0/500</span>
+                            </div>
+                            <textarea id="projectDesc" maxlength="500"
+                                class="form-input flex w-full resize-none overflow-hidden rounded-lg text-[#111418] dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/20 border border-[#dbdfe6] dark:border-gray-600 bg-white dark:bg-gray-800 focus:border-primary min-h-32 placeholder:text-[#60728a] dark:placeholder:text-gray-500 p-3 text-base font-normal leading-normal transition-colors"
+                                placeholder="Describe the core problem and your proposed solution..."
+                                required></textarea>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Section 2: Technical & Team -->
+                <div class="flex flex-col gap-4">
+                    <h3 class="text-[#111418] dark:text-white tracking-tight text-xl font-bold leading-tight px-1">
+                        Technical
+                        & Team</h3>
+                    <div
+                        class="bg-white dark:bg-[#1a222d] rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden p-4 flex flex-col gap-4">
+                        <!-- Tech Stack -->
+                        <div class="flex flex-col w-full">
+                            <p class="text-[#111418] dark:text-gray-200 text-sm font-semibold leading-normal pb-2">Tech
+                                Stack</p>
+                            <div id="techStackTags" class="flex flex-wrap gap-2 mb-3"></div>
+                            <div class="relative">
+                                <input id="techInput"
+                                    class="form-input flex w-full rounded-lg text-[#111418] dark:text-white focus:outline-0 focus:ring-2 focus:ring-primary/20 border border-[#dbdfe6] dark:border-gray-600 bg-white dark:bg-gray-800 focus:border-primary h-12 placeholder:text-[#60728a] dark:placeholder:text-gray-500 pl-3 pr-10 text-base font-normal"
+                                    placeholder="Add technology..." />
+                                <div class="absolute right-3 top-1/2 -translate-y-1/2 text-[#60728a] cursor-pointer"
+                                    onclick="addTech()">
+                                    <span class="material-symbols-outlined">add_circle</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Team Skills -->
+                        <div class="flex flex-col w-full pt-2">
+                            <p class="text-[#111418] dark:text-gray-200 text-sm font-semibold leading-normal pb-2">Team
+                                Skills Available</p>
+                            <div id="skillsContainer" class="flex flex-wrap gap-2">
+                                <button type="button" data-skill="UI/UX Design"
+                                    class="skill-btn px-3 py-1.5 rounded-full text-sm font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border border-transparent hover:border-gray-300 dark:hover:border-gray-500 transition-colors">
+                                    UI/UX Design
+                                </button>
+                                <button type="button" data-skill="Frontend Dev"
+                                    class="skill-btn px-3 py-1.5 rounded-full text-sm font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border border-transparent hover:border-gray-300 dark:hover:border-gray-500 transition-colors">
+                                    Frontend Dev
+                                </button>
+                                <button type="button" data-skill="Backend Dev"
+                                    class="skill-btn px-3 py-1.5 rounded-full text-sm font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border border-transparent hover:border-gray-300 dark:hover:border-gray-500 transition-colors">
+                                    Backend Dev
+                                </button>
+                                <button type="button" data-skill="Data Science"
+                                    class="skill-btn px-3 py-1.5 rounded-full text-sm font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border border-transparent hover:border-gray-300 dark:hover:border-gray-500 transition-colors">
+                                    Data Science
+                                </button>
+                                <button type="button" data-skill="DevOps"
+                                    class="skill-btn px-3 py-1.5 rounded-full text-sm font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border border-transparent hover:border-gray-300 dark:hover:border-gray-500 transition-colors">
+                                    DevOps
+                                </button>
+                                <button type="button" data-skill="ML/AI"
+                                    class="skill-btn px-3 py-1.5 rounded-full text-sm font-medium bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 border border-transparent hover:border-gray-300 dark:hover:border-gray-500 transition-colors">
+                                    ML/AI
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Team Size -->
+                        <div class="flex flex-col w-full pt-2">
+                            <p class="text-[#111418] dark:text-gray-200 text-sm font-semibold leading-normal pb-2">Team
+                                Size</p>
+                            <div class="flex items-center gap-3">
+                                <button type="button" onclick="adjustTeamSize(-1)"
+                                    class="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 flex items-center justify-center transition-colors">
+                                    <span class="material-symbols-outlined">remove</span>
+                                </button>
+                                <input id="teamSize" type="number" value="2" min="1" max="10"
+                                    class="w-20 h-10 text-center rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-[#111418] dark:text-white text-lg font-bold focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                <button type="button" onclick="adjustTeamSize(1)"
+                                    class="w-10 h-10 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600 flex items-center justify-center transition-colors">
+                                    <span class="material-symbols-outlined">add</span>
+                                </button>
+                                <span class="text-sm text-[#60728a] dark:text-gray-400">persons</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Constraints -->
+            <div class="flex flex-col gap-4">
+                <h3 class="text-[#111418] dark:text-white tracking-tight text-xl font-bold leading-tight px-1">
+                    Constraints</h3>
+                <div
+                    class="bg-white dark:bg-[#1a222d] rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 overflow-hidden p-4 flex flex-col gap-6">
+                    <!-- Time Limit Slider -->
+                    <div class="flex flex-col w-full">
+                        <div class="flex justify-between items-center pb-4">
+                            <p class="text-[#111418] dark:text-gray-200 text-sm font-semibold leading-normal">Hackathon
+                                Time Limit</p>
+                            <span id="timeDisplay"
+                                class="text-primary font-bold text-base bg-primary/10 px-2 py-0.5 rounded-md">48
+                                Hours</span>
+                        </div>
+                        <div class="px-1">
+                            <input id="timeLimit"
+                                class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700"
+                                max="72" min="12" step="4" type="range" value="48" />
+                            <div
+                                class="flex justify-between text-xs text-[#60728a] dark:text-gray-500 mt-2 font-medium">
+                                <span>12h</span>
+                                <span>24h</span>
+                                <span>48h</span>
+                                <span>72h</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="h-px bg-gray-100 dark:bg-gray-700 w-full"></div>
+                    <!-- 8-Hour Survival Mode Toggle -->
+                    <div class="flex items-center justify-between gap-4">
+                        <div class="flex flex-col">
+                            <div class="flex items-center gap-2">
+                                <span class="material-symbols-outlined text-orange-500 text-xl">bolt</span>
+                                <p class="text-[#111418] dark:text-gray-200 text-base font-bold leading-normal">8-Hour
+                                    Survival Mode</p>
+                            </div>
+                            <p class="text-[#60728a] dark:text-gray-400 text-xs font-normal leading-normal mt-1">Strict
+                                MVP prioritization logic</p>
+                        </div>
+                        <!-- Toggle Switch -->
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input id="survivalMode" class="sr-only peer" type="checkbox" />
+                            <div
+                                class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-primary">
+                            </div>
+                        </label>
+                    </div>
+                    <div class="h-px bg-gray-100 dark:bg-gray-700 w-full"></div>
+                    <!-- College Student Mode Toggle -->
+                    <div class="flex flex-col gap-3">
+                        <div class="flex items-center justify-between gap-4">
+                            <div class="flex flex-col">
+                                <div class="flex items-center gap-2">
+                                    <span class="material-symbols-outlined text-purple-500 text-xl">school</span>
+                                    <p class="text-[#111418] dark:text-gray-200 text-base font-bold leading-normal">
+                                        College
+                                        Student Mode</p>
+                                </div>
+                                <p class="text-[#60728a] dark:text-gray-400 text-xs font-normal leading-normal mt-1">
+                                    Set project days instead of hackathon hours</p>
+                            </div>
+                            <!-- Toggle Switch -->
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input id="collegeMode" class="sr-only peer" type="checkbox"
+                                    onchange="toggleCollegeMode()" />
+                                <div
+                                    class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all dark:border-gray-600 peer-checked:bg-purple-500">
+                                </div>
+                            </label>
+                        </div>
+                        <!-- Days Input (hidden by default) -->
+                        <div id="daysInputContainer" class="hidden">
+                            <div
+                                class="flex items-center gap-3 p-3 bg-purple-50 dark:bg-purple-900/20 rounded-lg border border-purple-200 dark:border-purple-800/30">
+                                <span class="material-symbols-outlined text-purple-500">calendar_month</span>
+                                <div class="flex-1">
+                                    <label class="text-sm font-medium text-purple-800 dark:text-purple-300">Project
+                                        Duration (Days)</label>
+                                    <input id="projectDays" type="number" value="7" min="1" max="90"
+                                        class="w-full mt-1 h-10 rounded-lg border border-purple-300 dark:border-purple-600 bg-white dark:bg-gray-800 text-[#111418] dark:text-white text-base font-medium px-3 focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500"
+                                        placeholder="e.g., 7 days" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- Footer Action -->
+        <div
+            class="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-6xl z-40 p-4 bg-white/80 dark:bg-[#101822]/80 backdrop-blur-md border-t border-gray-100 dark:border-gray-800 flex justify-center">
+            <button type="submit" form="analyzeForm" id="submitBtn"
+                class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-xl h-12 px-5 flex-1 bg-primary text-white text-base font-bold leading-normal tracking-[0.015em] shadow-lg shadow-primary/25 hover:bg-primary/90 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed">
+                <span id="btnText" class="truncate">Run AI Analysis</span>
+                <span class="material-symbols-outlined ml-2 text-xl">auto_awesome</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay"
+        class="fixed inset-0 z-[100] bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-sm flex items-center justify-center hidden">
+        <div class="flex flex-col items-center max-w-sm px-6 text-center">
+            <!-- Animated Logo -->
+            <div class="relative w-20 h-20 mb-6">
+                <div class="absolute inset-0 bg-primary/20 rounded-full animate-ping"></div>
+                <div
+                    class="relative w-20 h-20 bg-gradient-to-br from-primary to-blue-600 rounded-full flex items-center justify-center shadow-lg shadow-primary/30">
+                    <span class="material-symbols-outlined text-white text-3xl animate-pulse">psychology</span>
+                </div>
+            </div>
+
+            <!-- Title -->
+            <h3 class="text-xl font-bold text-[#111418] dark:text-white mb-2">AI Analysis in Progress</h3>
+            <p class="text-sm text-[#60728a] dark:text-gray-400 mb-6">6 AI agents analyzing your project...</p>
+
+            <!-- Agent Progress List -->
+            <div class="w-full space-y-2 text-left">
+                <div id="agent1" class="flex items-center gap-3 p-2 rounded-lg bg-white dark:bg-gray-800/50 opacity-40">
+                    <span class="material-symbols-outlined text-lg text-primary">warning</span>
+                    <span class="text-sm text-gray-700 dark:text-gray-300">Risk Analyzer</span>
+                    <span class="ml-auto text-xs text-gray-400">waiting...</span>
+                </div>
+                <div id="agent2" class="flex items-center gap-3 p-2 rounded-lg bg-white dark:bg-gray-800/50 opacity-40">
+                    <span class="material-symbols-outlined text-lg text-orange-500">history</span>
+                    <span class="text-sm text-gray-700 dark:text-gray-300">Failure Simulator</span>
+                    <span class="ml-auto text-xs text-gray-400">waiting...</span>
+                </div>
+                <div id="agent3" class="flex items-center gap-3 p-2 rounded-lg bg-white dark:bg-gray-800/50 opacity-40">
+                    <span class="material-symbols-outlined text-lg text-green-500">lightbulb</span>
+                    <span class="text-sm text-gray-700 dark:text-gray-300">Recovery Generator</span>
+                    <span class="ml-auto text-xs text-gray-400">waiting...</span>
+                </div>
+                <div id="agent4" class="flex items-center gap-3 p-2 rounded-lg bg-white dark:bg-gray-800/50 opacity-40">
+                    <span class="material-symbols-outlined text-lg text-purple-500">psychology</span>
+                    <span class="text-sm text-gray-700 dark:text-gray-300">Skill Checker</span>
+                    <span class="ml-auto text-xs text-gray-400">waiting...</span>
+                </div>
+                <div id="agent5" class="flex items-center gap-3 p-2 rounded-lg bg-white dark:bg-gray-800/50 opacity-40">
+                    <span class="material-symbols-outlined text-lg text-red-500">timer</span>
+                    <span class="text-sm text-gray-700 dark:text-gray-300">Survival Mode</span>
+                    <span class="ml-auto text-xs text-gray-400">waiting...</span>
+                </div>
+                <div id="agent6" class="flex items-center gap-3 p-2 rounded-lg bg-white dark:bg-gray-800/50 opacity-40">
+                    <span class="material-symbols-outlined text-lg text-indigo-500">gavel</span>
+                    <span class="text-sm text-gray-700 dark:text-gray-300">Judge Simulator</span>
+                    <span class="ml-auto text-xs text-gray-400">waiting...</span>
+                </div>
+            </div>
+
+            <!-- Tip -->
+            <p class="text-xs text-[#60728a] dark:text-gray-500 mt-6 italic">This may take 15-30 seconds...</p>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let techStack = [];
+        let teamSkills = [];
+
+        // DOM Elements
+        const form = document.getElementById('analyzeForm');
+        const descTextarea = document.getElementById('projectDesc');
+        const charCount = document.getElementById('charCount');
+        const techInput = document.getElementById('techInput');
+        const techStackTags = document.getElementById('techStackTags');
+        const timeSlider = document.getElementById('timeLimit');
+        const timeDisplay = document.getElementById('timeDisplay');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnText = document.getElementById('btnText');
+        const teamSizeInput = document.getElementById('teamSize');
+        const collegeModeToggle = document.getElementById('collegeMode');
+        const daysInputContainer = document.getElementById('daysInputContainer');
+        const projectDaysInput = document.getElementById('projectDays');
+
+        // Load saved form data on page load
+        loadFormData();
+
+        // Character count for description
+        descTextarea.addEventListener('input', () => {
+            charCount.textContent = `${descTextarea.value.length}/500`;
+        });
+
+        // Time slider
+        timeSlider.addEventListener('input', () => {
+            timeDisplay.textContent = `${timeSlider.value} Hours`;
+        });
+
+        // Team size adjustment
+        function adjustTeamSize(delta) {
+            const current = parseInt(teamSizeInput.value) || 2;
+            const newValue = Math.max(1, Math.min(10, current + delta));
+            teamSizeInput.value = newValue;
+        }
+
+        // College mode toggle
+        function toggleCollegeMode() {
+            if (collegeModeToggle.checked) {
+                daysInputContainer.classList.remove('hidden');
+                daysInputContainer.classList.add('animate-pulse');
+                setTimeout(() => daysInputContainer.classList.remove('animate-pulse'), 500);
+            } else {
+                daysInputContainer.classList.add('hidden');
+            }
+        }
+
+        // Tech stack management
+        function addTech() {
+            const tech = techInput.value.trim();
+            if (tech && !techStack.includes(tech)) {
+                techStack.push(tech);
+                renderTechTags();
+                techInput.value = '';
+            }
+        }
+
+        techInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addTech();
+            }
+        });
+
+        function removeTech(tech) {
+            techStack = techStack.filter(t => t !== tech);
+            renderTechTags();
+        }
+
+        function renderTechTags() {
+            techStackTags.innerHTML = techStack.map(tech => `
+                <div class="flex items-center gap-1 bg-primary/10 dark:bg-primary/20 text-primary border border-primary/20 px-3 py-1.5 rounded-full text-sm font-medium">
+                    <span>${tech}</span>
+                    <span class="material-symbols-outlined text-base cursor-pointer hover:text-primary/70" onclick="removeTech('${tech}')">close</span>
+                </div>
+            `).join('');
+        }
+
+        // Skill buttons
+        document.querySelectorAll('.skill-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const skill = btn.dataset.skill;
+                if (teamSkills.includes(skill)) {
+                    teamSkills = teamSkills.filter(s => s !== skill);
+                    btn.classList.remove('bg-primary', 'text-white', 'border-primary', 'shadow-sm', 'shadow-primary/30');
+                    btn.classList.add('bg-gray-100', 'dark:bg-gray-700', 'text-gray-600', 'dark:text-gray-300');
+                } else {
+                    teamSkills.push(skill);
+                    btn.classList.add('bg-primary', 'text-white', 'border-primary', 'shadow-sm', 'shadow-primary/30');
+                    btn.classList.remove('bg-gray-100', 'dark:bg-gray-700', 'text-gray-600', 'dark:text-gray-300');
+                }
+            });
+        });
+
+        // Save form data to localStorage
+        function saveFormData() {
+            const data = {
+                title: document.getElementById('projectTitle').value,
+                description: descTextarea.value,
+                techStack: techStack,
+                teamSkills: teamSkills,
+                teamSize: parseInt(teamSizeInput.value) || 2,
+                timeLimit: parseInt(timeSlider.value),
+                survivalMode: document.getElementById('survivalMode').checked,
+                collegeMode: collegeModeToggle.checked,
+                projectDays: parseInt(projectDaysInput.value) || 7
+            };
+            localStorage.setItem('failfast_formData', JSON.stringify(data));
+        }
+
+        // Load form data from localStorage
+        function loadFormData() {
+            const saved = localStorage.getItem('failfast_formData');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+
+                    // Restore form values
+                    if (data.title) document.getElementById('projectTitle').value = data.title;
+                    if (data.description) {
+                        descTextarea.value = data.description;
+                        charCount.textContent = `${data.description.length}/500`;
+                    }
+                    if (data.techStack) {
+                        techStack = data.techStack;
+                        renderTechTags();
+                    }
+                    if (data.teamSkills) {
+                        teamSkills = data.teamSkills;
+                        // Update skill button UI
+                        document.querySelectorAll('.skill-btn').forEach(btn => {
+                            const skill = btn.dataset.skill;
+                            if (teamSkills.includes(skill)) {
+                                btn.classList.add('bg-primary', 'text-white', 'border-primary', 'shadow-sm', 'shadow-primary/30');
+                                btn.classList.remove('bg-gray-100', 'dark:bg-gray-700', 'text-gray-600', 'dark:text-gray-300');
+                            }
+                        });
+                    }
+                    if (data.teamSize) teamSizeInput.value = data.teamSize;
+                    if (data.timeLimit) {
+                        timeSlider.value = data.timeLimit;
+                        timeDisplay.textContent = `${data.timeLimit} Hours`;
+                    }
+                    if (data.survivalMode) document.getElementById('survivalMode').checked = true;
+                    if (data.collegeMode) {
+                        collegeModeToggle.checked = true;
+                        daysInputContainer.classList.remove('hidden');
+                    }
+                    if (data.projectDays) projectDaysInput.value = data.projectDays;
+                } catch (e) {
+                    console.error('Error loading form data:', e);
+                }
+            }
+        }
+
+        // Reset form
+        function resetForm() {
+            form.reset();
+            techStack = [];
+            teamSkills = [];
+            renderTechTags();
+            charCount.textContent = '0/500';
+            timeDisplay.textContent = '48 Hours';
+            teamSizeInput.value = 2;
+            collegeModeToggle.checked = false;
+            daysInputContainer.classList.add('hidden');
+            projectDaysInput.value = 7;
+            document.querySelectorAll('.skill-btn').forEach(btn => {
+                btn.classList.remove('bg-primary', 'text-white', 'border-primary', 'shadow-sm', 'shadow-primary/30');
+                btn.classList.add('bg-gray-100', 'dark:bg-gray-700', 'text-gray-600', 'dark:text-gray-300');
+            });
+            localStorage.removeItem('failfast_formData');
+        }
+
+        // Form submission
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Disable button and show loading overlay
+            submitBtn.disabled = true;
+            btnText.textContent = 'Analyzing...';
+
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            loadingOverlay.classList.remove('hidden');
+
+            // Animate agents one by one
+            animateAgents();
+
+            // Calculate time limit based on mode
+            let timeLimit = parseInt(timeSlider.value);
+            const isCollegeMode = collegeModeToggle.checked;
+            if (isCollegeMode) {
+                // Convert days to hours (assuming 4 productive hours per day for students)
+                const days = parseInt(projectDaysInput.value) || 7;
+                timeLimit = days * 4;
+            }
+
+            const data = {
+                title: document.getElementById('projectTitle').value,
+                description: descTextarea.value,
+                techStack: techStack,
+                teamSkills: teamSkills,
+                teamSize: parseInt(teamSizeInput.value) || 2,
+                timeLimit: timeLimit,
+                survivalMode: document.getElementById('survivalMode').checked,
+                collegeMode: isCollegeMode,
+                projectDays: isCollegeMode ? parseInt(projectDaysInput.value) : null
+            };
+
+            // Save form data before submission
+            saveFormData();
+
+            try {
+                const response = await fetch('/api/analyze', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    // Complete all agents before redirect
+                    for (let i = 1; i <= 6; i++) {
+                        const agent = document.getElementById(`agent${i}`);
+                        agent.classList.remove('opacity-40');
+                        agent.classList.add('opacity-100');
+                        agent.querySelector('span:last-child').textContent = '✓ done';
+                        agent.querySelector('span:last-child').classList.add('text-green-500');
+                    }
+                    setTimeout(() => {
+                        window.location.href = result.redirectUrl;
+                    }, 500);
+                } else {
+                    loadingOverlay.classList.add('hidden');
+                    alert('Analysis failed. Please try again.');
+                    submitBtn.disabled = false;
+                    btnText.textContent = 'Run AI Analysis';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                loadingOverlay.classList.add('hidden');
+                alert('An error occurred. Please try again.');
+                submitBtn.disabled = false;
+                btnText.textContent = 'Run AI Analysis';
+            }
+        });
+
+        // Animate agent progress (simulated timing)
+        function animateAgents() {
+            const delays = [0, 3000, 6000, 9000, 12000, 15000];
+            for (let i = 1; i <= 6; i++) {
+                setTimeout(() => {
+                    const agent = document.getElementById(`agent${i}`);
+                    if (agent) {
+                        agent.classList.remove('opacity-40');
+                        agent.classList.add('opacity-100', 'bg-primary/5');
+                        agent.querySelector('span:last-child').textContent = 'analyzing...';
+                        agent.querySelector('span:last-child').classList.add('text-primary');
+                    }
+                }, delays[i - 1]);
+            }
+        }
+    </script>
+</body>
+
+</html>
