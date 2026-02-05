@@ -314,7 +314,8 @@ Return JSON with: overallScore (0-100), riskLevel, riskAnalysis (with risks arra
 
     try {
         console.log('📤 Calling AI API...');
-        const analysisData = await generateJSON(prompt);
+        // Use only 2 retries for faster fallback if rate limited
+        const analysisData = await generateJSON(prompt, 2);
         console.log('✅ AI Analysis complete!');
 
         return {

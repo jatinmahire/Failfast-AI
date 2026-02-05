@@ -93,7 +93,7 @@ function generateDemoSurvivalPlan(projectData, analysisResults) {
         featuresToPolish: featuresToPolish.slice(0, 4),
         demoNarrative: narrative,
         emergencyFallback: emergencyFallback,
-        criticalTip: timeLimit <= 12 
+        criticalTip: timeLimit <= 12
             ? '🚨 CRITICAL: You have less than 12 hours. Pick ONE feature and make it perfect.'
             : '⚠️ Focus mode: Eliminate all distractions. Every hour counts.'
     };
@@ -311,7 +311,7 @@ function generatePivots(projectData, analysisResults) {
         currentScore: riskScore,
         urgencyLevel: riskScore < 30 ? 'CRITICAL' : 'HIGH',
         pivots: pivots,
-        recommendation: riskScore < 30 
+        recommendation: riskScore < 30
             ? 'Your project is at high risk. Strongly consider The Simplifier pivot immediately.'
             : 'Your project needs help. Review these pivots and pick one that resonates.',
         timeToDecide: '30 minutes max - then commit fully'
@@ -409,8 +409,8 @@ function predictHackathonScore(projectData, analysisResults) {
         currentTotal: currentAverage,
         optimizedTotal: optimizedAverage,
         potentialGain: optimizedAverage - currentAverage,
-        verdict: currentAverage >= 70 ? 'Strong Contender' : 
-                 currentAverage >= 50 ? 'Needs Polish' : 'At Risk',
+        verdict: currentAverage >= 70 ? 'Strong Contender' :
+            currentAverage >= 50 ? 'Needs Polish' : 'At Risk',
         topPriority: Object.entries(categories)
             .sort((a, b) => a[1].current - b[1].current)[0][1].name
     };
@@ -645,29 +645,12 @@ async function generateAllExtensions(projectData, analysisResults) {
             mode: 'heuristic'
         };
 
-        // Try to enhance with AI if available
-        try {
-            const prompt = `Enhance this hackathon project analysis with creative insights:
-Project: "${projectData.title}"
-Description: ${projectData.description}
-Tech: ${projectData.techStack?.join(', ')}
-Current Score: ${analysisResults.overallScore}
-
-Provide ONE unique insight or recommendation not covered in standard analysis.
-Keep response under 100 words. Return JSON: { "insight": "...", "actionItem": "..." }`;
-
-            const aiEnhancement = await generateJSON(prompt);
-            if (aiEnhancement) {
-                extensions.aiInsight = aiEnhancement;
-                extensions.mode = 'ai-enhanced';
-            }
-        } catch (aiError) {
-            console.log('📦 AI enhancement unavailable, using heuristic mode');
-            extensions.aiInsight = {
-                insight: 'Focus on demonstrating ONE killer feature flawlessly rather than many half-baked ideas.',
-                actionItem: 'Identify your most impressive feature and polish it until it shines.'
-            };
-        }
+        // Skip AI enhancement for instant loading
+        // Use heuristic insight instead
+        extensions.aiInsight = {
+            insight: `Focus on demonstrating ONE killer feature of "${projectData.title || 'your project'}" flawlessly rather than many half-baked ideas.`,
+            actionItem: 'Identify your most impressive feature and polish it until it shines.'
+        };
 
         console.log('✅ Extensions generated successfully');
         return extensions;
